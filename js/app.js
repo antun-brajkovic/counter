@@ -61,11 +61,43 @@ async function ProcessActions() {
     while(actionStack.length > 0) {
       const curr = actionStack.shift();
       ACTIONS[curr.name](curr.args);
+      ACTIONS_REFLECTION[curr.name](curr.args); // UI dirty tracking
     }
   } finally {
     isProcessing = false;
-    // should call update UI on its own debounce and each of the actions should keep a track of "dirty space" in the state so that the UI displayer can efficiently update the entirety efficiently in a single sweep of accumulated updates
+    UpdateUI();
   }
 }
 
 
+
+// --- DISPLAYER ---
+// HELPERS
+function mkReflObj(content) {
+  return { dirty: true, content: content };
+}
+
+// ACTION GLOBAL REFLECTION MAPPING & DEFINITION
+const ACTIONS_REFLECTION = {
+  "MAKE_COUNTER": function(args) {
+    dirtinessRecord.get("counters").content.push(mkReflObj(null));
+  },
+};
+
+// STATE
+let isUpdating = false;
+let dirtinessRecord = new Map();
+dirtinessRecord.set("counters", mkReflObj([])); 
+
+// UPDATE LOOP
+async function UpdateUI() {
+  if(isUpdating) return;
+
+  isUpdating = true;
+
+  try {
+    // perhaps connecting into the page-specific update capabilities(function)?
+  } finally {
+    isUpdating = false;
+  }
+}
